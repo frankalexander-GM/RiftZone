@@ -19,20 +19,16 @@ IMAGE_MAX_WIDTH = 1200
 IMAGE_QUALITY = 80
 UPLOAD_SUBDIRS = {'image': 'images', 'video': 'videos'}
 
-
 def _ext(filename):
     return filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
 
-
 def _random_filename(ext, prefix='media'):
     return f'{prefix}_{uuid.uuid4().hex[:16]}.{ext}'
-
 
 def _ensure_dir(subdir):
     d = os.path.join(current_app.static_folder, 'uploads', subdir)
     os.makedirs(d, exist_ok=True)
     return d
-
 
 def _parse_video_duration(filepath):
     """Read video duration from MP4/MOV moov atom or AVI header."""
@@ -45,7 +41,6 @@ def _parse_video_duration(filepath):
     except Exception:
         pass
     return None
-
 
 def _moov_duration(filepath):
     """Parse MP4/MOV moov atom for duration."""
@@ -75,7 +70,6 @@ def _moov_duration(filepath):
         i += box_size or 1
     return None
 
-
 def _avi_duration(filepath):
     """Parse AVI header for duration."""
     with open(filepath, 'rb') as f:
@@ -98,7 +92,6 @@ def _avi_duration(filepath):
         pass
     return None
 
-
 def _compress_image(filepath):
     """Compress image in-place. Requires Pillow."""
     if not HAS_PILLOW:
@@ -120,7 +113,6 @@ def _compress_image(filepath):
             img.save(filepath, 'GIF', optimize=True)
     except (UnidentifiedImageError, Exception):
         pass
-
 
 def upload_media(file_obj, media_type='image'):
     """

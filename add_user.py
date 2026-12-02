@@ -10,7 +10,7 @@ app = create_app('development')
 
 with app.app_context():
     from app.factories.app_factory import bcrypt
-    
+
     username = 'CyberNinja'
     if not Usuario.query.filter_by(username=username).first():
         u = Usuario(

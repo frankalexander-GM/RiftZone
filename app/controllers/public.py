@@ -13,16 +13,15 @@ def home():
 def buscar():
     from flask import request, render_template
     from app.factories.service_factory import get_service_factory
-    
+
     query = request.args.get('q', '').strip()
     if not query:
         return render_template('public/buscar.html', query='', usuarios=[], juegos=[])
-    
+
     sf = get_service_factory()
     user_service = sf.get_usuario_service()
     usuarios = user_service.search_users(query)
-    
-    # Buscar en juegos/comunidades (case-insensitive)
+
     from app.factories.app_factory import db
     ql = query.lower()
     juegos_encontrados = []
@@ -51,5 +50,5 @@ def buscar():
                 "carpeta": "shooters",
                 "categoria": "Juegos"
             })
-    
+
     return render_template('public/buscar.html', query=query, usuarios=usuarios, juegos=juegos_encontrados)

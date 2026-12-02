@@ -8,7 +8,7 @@ from app.models.tienda import StoreItem
 app = create_app('development')
 
 ITEMS = [
-    # ── Frames (marcos para avatar) ──
+
     StoreItem(name='Marco Básico Rojo', category='frame', price=50, stock=999,
               css_class='border: 3px solid #EF4444; box-shadow: 0 0 8px #EF4444;', color_hex='#EF4444'),
     StoreItem(name='Marco Esmeralda', category='frame', price=80, stock=999,
@@ -30,7 +30,6 @@ ITEMS = [
     StoreItem(name='Marco Hielo', category='frame', price=180, stock=250,
               css_class='border: 3px solid #67E8F9; box-shadow: 0 0 12px #67E8F9;', color_hex='#67E8F9'),
 
-    # ── Backgrounds (fondos/banners) ──
     StoreItem(name='Atardecer Pixelado', category='background', price=100, stock=999,
               image_url='https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&fit=crop', color_hex='#F59E0B'),
     StoreItem(name='Nebulosa Galáctica', category='background', price=150, stock=500,
@@ -48,7 +47,6 @@ ITEMS = [
     StoreItem(name='Océano Nocturno', category='background', price=180, stock=400,
               image_url='https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=600&fit=crop', color_hex='#1D4ED8'),
 
-    # ── Titles (títulos de perfil) ──
     StoreItem(name='Cazador de Leyendas', category='title', price=150, stock=999,
               css_class='color: #EF4444; font-weight: 900; text-shadow: 0 0 8px #EF4444;', color_hex='#EF4444'),
     StoreItem(name='Maestro del Caos', category='title', price=180, stock=500,

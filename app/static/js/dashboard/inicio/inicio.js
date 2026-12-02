@@ -38,7 +38,7 @@
         el.className = 'post-item';
         var avatar = p.autor.foto_perfil || '/static/img/default-avatar.png';
         var postBody = '';
-        // Repost embed
+
         if (p.repost_id && p.reposteado) {
           var origUrl = '/jugador/perfil/' + p.reposteado.autor.username;
           postBody += '<p>' + (p.contenido !== '[Repost]' ? escapeHtml(p.contenido) : '') + '</p>';
@@ -162,28 +162,27 @@
      });
    });
    window.switchModalType = function(type) {
-       // Update pills
+
        document.querySelectorAll('.modal-type-pill').forEach(function(p) {
          p.classList.toggle('active', p.getAttribute('data-type') === type);
        });
-       // Hide all forms
+
        document.querySelectorAll('.post-creation-form').forEach(function(f) {
          f.style.display = 'none';
        });
-       // Show requested form
+
        var activeForm = document.getElementById('post-form-' + type);
        if (activeForm) {
          activeForm.style.display = 'block';
        }
-       
-       // Update title
+
        var title = 'Crear publicación';
        if (type === 'texto') title = 'Crear publicación';
        else if (type === 'imagen') title = 'Compartir Imagen';
        else if (type === 'video') title = 'Subir Video';
        else if (type === 'clip') title = 'Subir Clip (máx 1 minuto)';
        else if (type === 'encuesta') title = 'Crear Encuesta';
-       
+
        var modalTitle = document.getElementById('modal-title');
        if (modalTitle) {
          modalTitle.innerHTML = '<i class="fas fa-edit" style="color:var(--accent-purple);"></i> ' + title;
@@ -201,7 +200,7 @@
       var modal = document.getElementById('post-modal');
       if (!modal) return;
       modal.style.display = 'none';
-      
+
       document.querySelectorAll('.post-creation-form').forEach(function(f) {
         f.reset();
       });
@@ -317,11 +316,11 @@
           e.preventDefault();
           var formData = new FormData(form);
           var csrfToken = form.querySelector('input[name="csrf_token"]').value;
-          
+
           var submitBtn = form.querySelector('button[type="submit"]');
           submitBtn.disabled = true;
           submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publicando...';
-          
+
           fetch(form.action, {
             method: 'POST',
             body: formData,
@@ -336,7 +335,7 @@
                var post = data.post;
                var authorAvatar = post.autor.foto_perfil ? post.autor.foto_perfil : '/static/img/default-avatar.png';
                var viewPostUrl = '/jugador/publicacion/' + post.id_publicacion;
-               
+
                var postBody = '';
                postBody += '<p>' + escapeHtml(post.contenido) + '</p>';
                if (post.imagen_url) {
@@ -362,10 +361,10 @@
                  });
                  postBody += '</div>';
                }
-               
+
                var postElement = document.createElement('div');
                postElement.className = 'post-item';
-               postElement.innerHTML = 
+               postElement.innerHTML =
                  '<div class="post-head">' +
                    '<a href="/jugador/perfil/' + post.autor.username + '"><img src="' + authorAvatar + '" alt="" class="ph-avatar"></a>' +
                      '<a href="/jugador/perfil/' + post.autor.username + '" class="ph-info">' +
@@ -397,7 +396,7 @@
                      '<button type="submit"><i class="fas fa-paper-plane"></i></button>' +
                    '</form>' +
                  '</div>';
-               
+
                var feed = document.querySelector('.main-feed');
                if (feed) {
                  var firstChild = feed.firstChild;

@@ -10,20 +10,16 @@ ROOMS_META = {
 }
 VALID_ROOMS = set(ROOMS_META.keys())
 
-
 def _json_body():
     if request.is_json:
         return request.get_json(silent=True) or {}
     return request.form.to_dict()
-
 
 @chat_bp.route('/global')
 @login_required
 def chat_global():
     return render_template('jugador/chat_global.html')
 
-
-# ─── API: listar salas ────────────────────────────────────────────────────────
 @chat_bp.route('/api/total-msgs', methods=['GET'])
 @login_required
 def total_mensajes():
@@ -35,7 +31,6 @@ def total_mensajes():
         return jsonify({'total': total, 'no_leidos': no_leidos})
     except Exception as e:
         return jsonify({'total': 0, 'no_leidos': 0})
-
 
 @chat_bp.route('/api/marcar-visto', methods=['POST'])
 @login_required
@@ -50,14 +45,11 @@ def marcar_visto():
         db.session.rollback()
         return jsonify({'success': False}), 500
 
-
 @chat_bp.route('/api/salas', methods=['GET'])
 @login_required
 def api_salas():
     return jsonify({'success': True, 'salas': ROOMS_META})
 
-
-# ─── API: obtener mensajes (global + por sala) ────────────────────────────────
 @chat_bp.route('/api/mensajes', methods=['GET'])
 @login_required
 def obtener_mensajes():
@@ -86,8 +78,6 @@ def obtener_mensajes():
         current_app.logger.exception('Error cargando chat: %s', e)
         return jsonify({'success': False, 'mensajes': [], 'error': 'No se pudo cargar el chat.'}), 500
 
-
-# ─── API: enviar mensaje ──────────────────────────────────────────────────────
 @chat_bp.route('/api/enviar', methods=['POST'])
 @login_required
 def enviar_mensaje():
@@ -131,8 +121,6 @@ def enviar_mensaje():
         current_app.logger.exception('Error enviando mensaje chat: %s', e)
         return jsonify({'success': False, 'error': 'No se pudo enviar el mensaje.'}), 500
 
-
-# ─── Sala de comunidad (ruta legacy) ─────────────────────────────────────────
 @chat_bp.route('/sala/<comunidad>')
 @login_required
 def chat_sala(comunidad):
@@ -153,7 +141,6 @@ def chat_sala(comunidad):
     resp.headers['Expires'] = '0'
     return resp
 
-
 @chat_bp.route('/api/mensajes/<comunidad>', methods=['GET'])
 @login_required
 def obtener_mensajes_comunidad(comunidad):
@@ -165,7 +152,6 @@ def obtener_mensajes_comunidad(comunidad):
     except Exception as e:
         current_app.logger.exception('Error chat comunidad %s: %s', comunidad, e)
         return jsonify({'success': False, 'mensajes': [], 'error': 'No se pudo cargar el chat.'}), 500
-
 
 @chat_bp.route('/api/enviar/<comunidad>', methods=['POST'])
 @login_required
@@ -199,7 +185,6 @@ def enviar_mensaje_comunidad(comunidad):
     except Exception as e:
         current_app.logger.exception('Error enviando chat comunidad: %s', e)
         return jsonify({'success': False, 'error': 'No se pudo enviar.'}), 500
-
 
 @chat_bp.route('/api/reaccionar/<int:mensaje_id>', methods=['POST'])
 @login_required
@@ -247,7 +232,6 @@ def reaccionar_mensaje_comunidad(mensaje_id):
         'accion': accion,
         'reacciones': reacciones
     })
-
 
 @chat_bp.route('/api/mensaje/<int:mensaje_id>', methods=['DELETE'])
 @login_required

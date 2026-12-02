@@ -6,13 +6,11 @@ from werkzeug.utils import secure_filename
 
 DEFAULT_PROFILE_BANNER = '/static/img/default_banner.png'
 
-
 def profile_banner_url(banner):
     """Devuelve el banner del usuario o el predeterminado si no tiene uno."""
     if not banner or not str(banner).strip():
         return DEFAULT_PROFILE_BANNER
     return str(banner).strip()
-
 
 def save_banner_photo(file, user_id, upload_folder):
     """

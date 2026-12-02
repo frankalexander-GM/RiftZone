@@ -91,7 +91,6 @@ def api_feed():
         posts_json.append(post_data)
     return jsonify({'posts': posts_json, 'tab': tab})
 
-
 @jugador_bp.route('/explorar')
 def explorar():
     from app.models.publicacion import Publicacion
@@ -104,7 +103,7 @@ def explorar():
         .order_by(func.count(Publicacion.juego).desc())
         .limit(10).all()
     )
-    # Build full community list with colors
+
     todas_comunidades = []
     gcolor_map = {}
     for cat in get_game_categories():
@@ -124,11 +123,9 @@ def explorar():
         todas_comunidades=todas_comunidades,
         categorias=categorias)
 
-
 def db_session():
     from app.factories.app_factory import db
     return db.session
-
 
 @jugador_bp.route('/api/explorar/buscar')
 def api_explorar_buscar():
@@ -188,7 +185,6 @@ def api_explorar_buscar():
         'usuarios': [u_dict(u) for u in usuarios],
         'publicaciones': [p_dict(p) for p in publicaciones],
     })
-
 
 @jugador_bp.route('/api/explorar/tab/<tab>')
 def api_explorar_tab(tab):
@@ -254,7 +250,7 @@ def api_explorar_tab(tab):
             pd = p_dict(p)
             pd['type'] = 'post'
             items.append(pd)
-        # Top 4 comunidades con sus posts destacados
+
         from app.data.game_categories import get_game_categories
         gcolor_map = {}
         for cat in get_game_categories():
@@ -318,7 +314,7 @@ def crear_publicacion():
     from app.models.publicacion import Poll, PollOption
     sf = get_service_factory()
     pub_service = sf.get_publicacion_service()
-    
+
     from app.utils.profanity import filter_profanity
     contenido = filter_profanity(request.form.get('contenido', '').strip())
     juego = request.form.get('juego')
@@ -340,7 +336,6 @@ def crear_publicacion():
 
     video_archivo_path = None
 
-    # File upload priority: video_archivo > imagen_archivo > imagen_url > clip_url
     if video_archivo and video_archivo.filename:
         ext = video_archivo.filename.rsplit('.', 1)[-1].lower() if '.' in video_archivo.filename else ''
         if ext not in ('mp4', 'mov', 'avi') or not video_archivo.content_type.startswith('video/'):
@@ -358,9 +353,8 @@ def crear_publicacion():
 
     poll_data = None
 
-    # Build content based on type
     if tipo_post == 'clip':
-        # Clip as file upload
+
         if clip_archivo and clip_archivo.filename:
             ext = clip_archivo.filename.rsplit('.', 1)[-1].lower() if '.' in clip_archivo.filename else ''
             if ext not in ('mp4', 'mov') or not clip_archivo.content_type.startswith('video/'):
@@ -374,7 +368,7 @@ def crear_publicacion():
             imagen_url = clip_url
         elif imagen_url:
             contenido = contenido or '[Clip]'
-    
+
     elif tipo_post == 'poll':
         pregunta = request.form.get('poll_pregunta', '').strip()
         opciones = [v.strip() for v in request.form.getlist('poll_op[]') if v.strip()]
@@ -388,7 +382,7 @@ def crear_publicacion():
             }
         elif not contenido:
             contenido = '[Encuesta]'
-    
+
     try:
         post = pub_service.crear_publicacion(
             id_usuario=current_user.id_usuario,
@@ -397,8 +391,7 @@ def crear_publicacion():
             imagen_url=imagen_url or None,
             video_archivo=video_archivo_path or None
         )
-        
-        # Save poll to DB
+
         if poll_data:
             poll = Poll(
                 id_publicacion=post.id_publicacion,
@@ -414,13 +407,13 @@ def crear_publicacion():
                 opt = PollOption(id_poll=poll.id_poll, texto=texto)
                 db.session.add(opt)
             db.session.commit()
-        
+
         flash('Publicación creada con éxito.', 'success')
     except ValueError as e:
         flash(str(e), 'error')
         if _wants_json():
             return jsonify({'success': False, 'message': str(e)}), 400
-    
+
     if _wants_json():
         from app.models.usuario import Usuario
         autor = Usuario.query.get(post.id_usuario)
@@ -454,17 +447,14 @@ def crear_publicacion():
             'success': True,
             'post': post_response
         })
-    
+
     return redirect(url_for('jugador.dashboard'))
-
-
 
 def _wants_json():
     return (
         request.headers.get('X-Requested-With') == 'XMLHttpRequest'
         or request.is_json
     )
-
 
 @jugador_bp.route('/comentar/<int:post_id>', methods=['POST'])
 @login_required
@@ -548,41 +538,38 @@ def comentar(post_id):
                 ref = None
         return redirect(ref or url_for('jugador.dashboard'))
 
-
 @jugador_bp.route('/poll/vote/<int:post_id>', methods=['POST'])
 @login_required
 def poll_vote(post_id):
     from flask import jsonify
     from app.models.publicacion import Poll, PollOption, PollVote
     from app.factories.app_factory import db
-    
+
     if current_user.rol == 'invitado':
         return jsonify({'success': False, 'message': 'Regístrate para votar.'}), 403
-    
+
     poll = Poll.query.filter_by(id_publicacion=post_id).first()
     if not poll:
         return jsonify({'success': False, 'message': 'Encuesta no encontrada.'}), 404
-    
+
     option_id = request.form.get('option_id', type=int) or (request.get_json(silent=True) or {}).get('option_id')
     if not option_id:
         return jsonify({'success': False, 'message': 'Selecciona una opción.'}), 400
-    
-    # Check option belongs to this poll
+
     option = PollOption.query.filter_by(id_option=option_id, id_poll=poll.id_poll).first()
     if not option:
         return jsonify({'success': False, 'message': 'Opción inválida.'}), 400
-    
-    # Get user's existing votes for this poll
+
     existing_votes = PollVote.query.filter(
         PollVote.id_option.in_([o.id_option for o in poll.options]),
         PollVote.id_usuario == current_user.id_usuario
     ).all()
-    
+
     already_voted_this = any(v.id_option == option_id for v in existing_votes)
-    
+
     if already_voted_this:
         if poll.allow_change:
-            # Remove this vote
+
             for v in existing_votes:
                 if v.id_option == option_id:
                     db.session.delete(v)
@@ -597,10 +584,10 @@ def poll_vote(post_id):
             return jsonify({'success': True, 'total_votos': poll.total_votos, 'results': results, 'voted_options': voted_ids, 'removed': True})
         else:
             return jsonify({'success': False, 'message': 'Ya votaste esta opción.'}), 409
-    
+
     if existing_votes and not poll.multiple_choice:
         if poll.allow_change:
-            # Remove all previous votes, then add new
+
             for v in existing_votes:
                 old_opt = PollOption.query.get(v.id_option)
                 if old_opt:
@@ -608,26 +595,25 @@ def poll_vote(post_id):
                 db.session.delete(v)
         else:
             return jsonify({'success': False, 'message': 'Solo puedes elegir una opción.'}), 409
-    
+
     vote = PollVote(id_option=option_id, id_usuario=current_user.id_usuario)
     option.votos += 1
     db.session.add(vote)
     db.session.commit()
-    
+
     voted_ids = [v.id_option for v in PollVote.query.filter(
         PollVote.id_option.in_([o.id_option for o in poll.options]),
         PollVote.id_usuario == current_user.id_usuario
     ).all()]
-    
+
     results = _build_poll_results(poll)
-    
+
     return jsonify({
         'success': True,
         'total_votos': poll.total_votos,
         'results': results,
         'voted_options': voted_ids
     })
-
 
 def _build_poll_results(poll):
     results = []
@@ -639,7 +625,6 @@ def _build_poll_results(poll):
             'porcentaje': round((opt.votos / poll.total_votos * 100)) if poll.total_votos > 0 else 0
         })
     return results
-
 
 @jugador_bp.route('/repost/<int:post_id>', methods=['POST'])
 @login_required
@@ -656,7 +641,6 @@ def repost(post_id):
     if not original:
         return jsonify({'success': False, 'message': 'Publicación no encontrada.'}), 404
 
-    # Walk up the repost chain to find the ROOT original
     root = original
     seen = set()
     while root.repost_id and root.reposteado and root.id_publicacion not in seen:
@@ -686,7 +670,6 @@ def repost(post_id):
         db.session.add(new_post)
         db.session.commit()
 
-        # Reload with relationships for real-time response
         from app.utils.avatar import avatar_url
         from sqlalchemy.orm import joinedload
         full = Publicacion.query.options(
@@ -728,7 +711,6 @@ def repost(post_id):
             return jsonify({'success': False, 'message': str(e)}), 500
         flash(str(e), 'error')
     return redirect(url_for('jugador.dashboard'))
-
 
 @jugador_bp.route('/like/<int:post_id>', methods=['POST'])
 @login_required
@@ -861,7 +843,6 @@ def boosts():
         historial=historial,
     )
 
-
 @jugador_bp.route('/comprar-boost', methods=['POST'])
 @login_required
 def comprar_boost():
@@ -978,7 +959,6 @@ def perfil():
         publicaciones=publicaciones,
     )
 
-
 @jugador_bp.route('/perfil/<username>')
 @login_required
 def perfil_publico(username):
@@ -1013,7 +993,6 @@ def perfil_publico(username):
         publicaciones=publicaciones,
     )
 
-
 @jugador_bp.route('/publicacion/<int:post_id>')
 @login_required
 def ver_publicacion(post_id):
@@ -1034,7 +1013,6 @@ def ver_publicacion(post_id):
         return redirect(url_for('jugador.dashboard'))
 
     return render_template('jugador/publicacion_detalle.html', post=post)
-
 
 @jugador_bp.route('/quitar-vip', methods=['POST'])
 @login_required
@@ -1059,11 +1037,10 @@ def editar_perfil():
         from app.factories.service_factory import get_service_factory
         sf = get_service_factory()
         user_service = sf.get_usuario_service()
-        
-        # Procesamos los juegos favoritos como una cadena separada por comas
+
         juegos_seleccionados = request.form.getlist('juegos')
         juegos_str = ",".join(juegos_seleccionados) if juegos_seleccionados else ""
-        
+
         from app.models.tienda import UserInventory, StoreItem
         from app.utils.cosmetics import titulo_desde_item
 
@@ -1091,7 +1068,7 @@ def editar_perfil():
             'steam': request.form.get('steam', ''),
             'titulo_perfil': titulo_form,
         }
-        
+
         if 'foto_perfil' in request.files:
             file = request.files['foto_perfil']
             if file and file.filename != '':
@@ -1133,9 +1110,8 @@ def editar_perfil():
             login_user(usuario_actualizado, remember=True)
         flash('Perfil actualizado con éxito.', 'success')
         return redirect(url_for('jugador.perfil'))
-        
-    return render_template('jugador/editar_perfil.html')
 
+    return render_template('jugador/editar_perfil.html')
 
 @jugador_bp.route('/seguir/<int:user_id>', methods=['POST'])
 @login_required
@@ -1145,10 +1121,10 @@ def seguir(user_id):
     sf = get_service_factory()
     user_service = sf.get_usuario_service()
     objetivo = user_service.get_perfil(user_id)
-    
+
     if not objetivo or objetivo.id_usuario == current_user.id_usuario:
         return jsonify({'success': False, 'message': 'No puedes seguirte a ti mismo.'}), 400
-    
+
     from app.factories.app_factory import db
     if current_user.esta_siguiendo(objetivo):
         current_user.dejar_de_seguir(objetivo)
@@ -1156,8 +1132,7 @@ def seguir(user_id):
     else:
         current_user.seguir(objetivo)
         following = True
-        
-        # Generar Notificación
+
         notificacion_service = sf.get_notificacion_service()
         if notificacion_service:
             notificacion_service.crear_notificacion(
@@ -1166,9 +1141,9 @@ def seguir(user_id):
                 mensaje=f'¡{current_user.username} ha comenzado a seguirte!',
                 enlace=url_for('jugador.perfil_publico', username=current_user.username)
             )
-            
+
     db.session.commit()
-    
+
     return jsonify({
         'success': True,
         'following': following,
@@ -1223,13 +1198,12 @@ def comunidades():
 def leer_notificaciones():
     from app.factories.app_factory import db
     from app.models.usuario import Notificacion
-    
-    # Marcar todas como leídas
+
     notifs = current_user.notificaciones.filter_by(leido=False).all()
     for n in notifs:
         n.leido = True
     db.session.commit()
-    
+
     from urllib.parse import urlparse
     ref = request.referrer
     if ref:
@@ -1243,16 +1217,16 @@ def leer_notificaciones():
 def notificaciones():
     from app.factories.app_factory import db
     from app.models.usuario import Notificacion
-    
+
     page = request.args.get('page', 1, type=int)
     por_pagina = 30
-    
+
     query = current_user.notificaciones
     pagination = db.paginate(query, page=page, per_page=por_pagina, error_out=False)
-    
+
     notificaciones = pagination.items
     total = pagination.total
-    
+
     return render_template(
         'jugador/notificaciones.html',
         notificaciones=notificaciones,
@@ -1269,12 +1243,12 @@ def comunidad_detalle(juego):
     from sqlalchemy.orm import joinedload
     from app.factories.service_factory import get_service_factory
     from app.data.game_categories import get_game_categories
-    
+
     tab = request.args.get('tab', 'para-ti')
     valid_tabs = ('para-ti', 'siguiendo', 'tendencias', 'videos', 'encuestas', 'recientes')
     if tab not in valid_tabs:
         tab = 'para-ti'
-    
+
     base_query = Publicacion.query.options(
         joinedload(Publicacion.autor),
         joinedload(Publicacion.usuarios_likes),
@@ -1282,7 +1256,7 @@ def comunidad_detalle(juego):
         joinedload(Publicacion.poll).joinedload(Poll.options),
         joinedload(Publicacion.reposteado).joinedload(Publicacion.autor),
     ).filter(Publicacion.juego == juego)
-    
+
     if tab == 'videos':
         base_query = base_query.filter(
             db.or_(Publicacion.video_archivo.isnot(None), Publicacion.video_archivo != '')
@@ -1299,10 +1273,9 @@ def comunidad_detalle(juego):
         base_query = base_query.order_by(Publicacion.promocionada.desc(), Publicacion.fecha_creacion.desc())
     else:
         base_query = base_query.order_by(Publicacion.promocionada.desc(), Publicacion.fecha_creacion.desc())
-    
+
     publicaciones = base_query.limit(50).all()
-    
-    # Find category color for this game
+
     color = '#8b5cf6'
     for cat in get_game_categories():
         for g in cat['juegos']:
@@ -1312,20 +1285,18 @@ def comunidad_detalle(juego):
         else:
             continue
         break
-    
-    # Build a flat list of all communities for repost target
+
     todas_comunidades = []
     for cat in get_game_categories():
         for g in cat['juegos']:
             todas_comunidades.append({'nombre': g['nombre'], 'color': cat['color']})
-    
+
     siguiendo = current_user.esta_siguiendo_comunidad(juego) if current_user.is_authenticated else False
 
     return render_template('jugador/comunidad_detalle.html',
         juego=juego, publicaciones=publicaciones, color=color,
         active_tab=tab, todas_comunidades=todas_comunidades,
         siguiendo=siguiendo)
-
 
 @jugador_bp.route('/videos')
 @login_required
@@ -1335,7 +1306,6 @@ def videos():
     pub_service = sf.get_publicacion_service()
     videos = pub_service.obtener_videos(user_id=current_user.id_usuario)
     return render_template('dashboard/videos/videos.html', videos=videos)
-
 
 @jugador_bp.route('/subir-clip', methods=['GET', 'POST'])
 @login_required
@@ -1370,7 +1340,6 @@ def subir_clip():
     flash('¡Clip subido correctamente!', 'success')
     return jsonify({'success': True, 'video_url': video_url})
 
-
 @jugador_bp.route('/eliminar-publicacion/<int:post_id>', methods=['POST'])
 @login_required
 def eliminar_publicacion(post_id):
@@ -1385,7 +1354,6 @@ def eliminar_publicacion(post_id):
     db.session.commit()
     flash('Publicación eliminada.', 'success')
     return jsonify({'success': True})
-
 
 @jugador_bp.route('/editar-publicacion/<int:post_id>', methods=['POST'])
 @login_required
@@ -1406,7 +1374,6 @@ def editar_publicacion(post_id):
     db.session.commit()
     return jsonify({'success': True, 'message': 'Publicación actualizada.', 'contenido': post.contenido})
 
-
 @jugador_bp.route('/fijar-publicacion/<int:post_id>', methods=['POST'])
 @login_required
 def fijar_publicacion(post_id):
@@ -1422,7 +1389,6 @@ def fijar_publicacion(post_id):
     estado = 'fijada' if post.fijada else 'desfijada'
     flash(f'Publicación {estado}.', 'success')
     return jsonify({'success': True, 'fijada': post.fijada})
-
 
 @jugador_bp.route('/reportar-publicacion/<int:post_id>', methods=['POST'])
 @login_required
@@ -1443,7 +1409,6 @@ def reportar_publicacion(post_id):
     db.session.commit()
     return jsonify({'success': True, 'message': 'Reporte enviado. Lo revisaremos pronto.'})
 
-
 @jugador_bp.route('/ocultar-publicacion/<int:post_id>', methods=['POST'])
 @login_required
 def ocultar_publicacion(post_id):
@@ -1454,7 +1419,6 @@ def ocultar_publicacion(post_id):
     conn.commit()
     conn.close()
     return jsonify({'success': True})
-
 
 @jugador_bp.route('/api/notificaciones', methods=['GET'])
 @login_required
@@ -1477,7 +1441,6 @@ def api_notificaciones():
         } for n in notifs],
     })
 
-
 @jugador_bp.route('/api/notificaciones/leer', methods=['POST'])
 @login_required
 def api_notificaciones_leer():
@@ -1486,7 +1449,6 @@ def api_notificaciones_leer():
     ns = sf.get_notificacion_service()
     ns.marcar_leidas(current_user.id_usuario)
     return jsonify({'success': True})
-
 
 @jugador_bp.route('/api/notificaciones/contar', methods=['GET'])
 @login_required

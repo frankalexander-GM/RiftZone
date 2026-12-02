@@ -1,5 +1,5 @@
 (function() {
-  // Filter tabs
+
   var tabs = document.querySelectorAll('.vf-tab');
   tabs.forEach(function(tab) {
     tab.addEventListener('click', function() {
@@ -11,7 +11,6 @@
     });
   });
 
-  // Pause other videos when playing one
   document.querySelectorAll('.vc-player video').forEach(function(video) {
     video.addEventListener('play', function() {
       document.querySelectorAll('.vc-player video').forEach(function(other) {

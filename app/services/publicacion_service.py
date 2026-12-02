@@ -1,15 +1,15 @@
 class PublicacionService:
     """Servicio de publicaciones - GamesSphere"""
-    
+
     def __init__(self, pub_repo):
         self.pub_repo = pub_repo
-        
+
     def crear_publicacion(self, id_usuario, contenido, juego, imagen_url=None, video_archivo=None):
         if not contenido or not contenido.strip():
             raise ValueError("El contenido de la publicación no puede estar vacío.")
         if not juego:
             juego = ""
-            
+
         return self.pub_repo.create(
             id_usuario=id_usuario,
             contenido=contenido,
@@ -17,7 +17,7 @@ class PublicacionService:
             imagen_url=imagen_url,
             video_archivo=video_archivo
         )
-        
+
     def obtener_feed(self, tab='para-ti', user_id=None):
         from app.services.boost_service import limpiar_boosts_expirados
         limpiar_boosts_expirados()

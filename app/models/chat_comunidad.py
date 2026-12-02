@@ -2,7 +2,6 @@ from datetime import datetime
 from app.factories.app_factory import db
 from app.utils.avatar import avatar_url
 
-
 class ReaccionMensajeComunidad(db.Model):
     __tablename__ = 'reacciones_mensaje_comunidad'
     id = db.Column(db.Integer, primary_key=True)
@@ -17,7 +16,6 @@ class ReaccionMensajeComunidad(db.Model):
             'usuario_id': self.usuario_id,
             'emoji': self.emoji,
         }
-
 
 class MensajeComunidad(db.Model):
     __tablename__ = 'mensajes_comunidad'

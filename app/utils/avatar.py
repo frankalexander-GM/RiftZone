@@ -5,7 +5,6 @@ DEFAULT_AVATAR = (
     '?q=80&w=200&auto=format&fit=crop'
 )
 
-
 def avatar_url(foto_perfil):
     """URL de avatar con bust de caché para archivos locales."""
     if not foto_perfil or not str(foto_perfil).strip():
@@ -18,7 +17,6 @@ def avatar_url(foto_perfil):
             return f'{url}&v={token}'
         return f'{url}?v={token}'
     return url
-
 
 def save_profile_photo(file, user_id, upload_folder):
     """

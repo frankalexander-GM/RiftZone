@@ -84,9 +84,6 @@ def _paginate(q, page, per_page=20):
         'total': p.total, 'pages': p.pages,
     }
 
-# ─────────────────────────────────────────
-# USUARIOS
-# ─────────────────────────────────────────
 @api_bp.route('/usuarios', methods=['GET'])
 @api_bp.route('/usuarios/<int:id_usuario>', methods=['GET'])
 def api_get_usuarios(id_usuario=None):
@@ -150,9 +147,6 @@ def api_delete_usuario(id_usuario):
     db.session.delete(u); db.session.commit()
     return jsonify({'success': True})
 
-# ─────────────────────────────────────────
-# PUBLICACIONES
-# ─────────────────────────────────────────
 @api_bp.route('/publicaciones', methods=['GET'])
 @api_bp.route('/publicaciones/<int:id>', methods=['GET'])
 def api_get_publicaciones(id=None):
@@ -212,9 +206,6 @@ def api_delete_publicacion(id):
     db.session.delete(p); db.session.commit()
     return jsonify({'success': True})
 
-# ─────────────────────────────────────────
-# COMENTARIOS
-# ─────────────────────────────────────────
 @api_bp.route('/comentarios', methods=['GET'])
 @api_bp.route('/comentarios/<int:id>', methods=['GET'])
 def api_get_comentarios(id=None):
@@ -254,9 +245,6 @@ def api_delete_comentario(id):
     db.session.delete(c); db.session.commit()
     return jsonify({'success': True})
 
-# ─────────────────────────────────────────
-# TRANSACCIONES
-# ─────────────────────────────────────────
 @api_bp.route('/transacciones', methods=['GET'])
 @api_bp.route('/transacciones/<int:id>', methods=['GET'])
 def api_get_transacciones(id=None):
@@ -288,9 +276,6 @@ def api_create_transaccion():
     db.session.add(t); db.session.commit()
     return jsonify(_model_to_dict(t)), 201
 
-# ─────────────────────────────────────────
-# NOTIFICACIONES
-# ─────────────────────────────────────────
 @api_bp.route('/notificaciones', methods=['GET'])
 @api_bp.route('/notificaciones/<int:id>', methods=['GET'])
 def api_get_notificaciones(id=None):
@@ -326,9 +311,6 @@ def api_delete_notificacion(id):
     db.session.delete(n); db.session.commit()
     return jsonify({'success': True})
 
-# ─────────────────────────────────────────
-# MENSAJES CHAT
-# ─────────────────────────────────────────
 @api_bp.route('/chat', methods=['GET'])
 def api_get_chat():
     page = request.args.get('page', 1, type=int)
@@ -358,9 +340,6 @@ def api_delete_chat(id_mensaje):
     db.session.delete(m); db.session.commit()
     return jsonify({'success': True})
 
-# ─────────────────────────────────────────
-# ESTADISTICAS
-# ─────────────────────────────────────────
 @api_bp.route('/estadisticas', methods=['GET'])
 def api_estadisticas():
     return jsonify({
@@ -374,9 +353,6 @@ def api_estadisticas():
         'mensajes_privados': MensajePrivado.query.count(),
     })
 
-# ─────────────────────────────────────────
-# COMUNIDADES (lista de juegos disponibles)
-# ─────────────────────────────────────────
 @api_bp.route('/comunidades', methods=['GET'])
 def api_get_comunidades():
     from app.data.game_categories import get_game_categories

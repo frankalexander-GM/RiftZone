@@ -1,6 +1,4 @@
-/**
- * Chat mundial (sidebar mini-chat y página /chat/global).
- */
+
 (function () {
     function getCsrfToken() {
         const meta = document.querySelector('meta[name="csrf-token"]');

@@ -1,11 +1,7 @@
-/* ═══════════════════════════════════════════════
-   RiftZone Auth v3 — Shared JavaScript
-   Stars, Particles, Confetti, Toast, UX
-   ═══════════════════════════════════════════════ */
+
 
 document.addEventListener('DOMContentLoaded', function() {
 
-    // ═══ STARS ═══
     (function() {
         var c = document.getElementById('stars-canvas');
         if (!c) return;
@@ -28,7 +24,6 @@ document.addEventListener('DOMContentLoaded', function() {
         requestAnimationFrame(draw);
     })();
 
-    // ═══ FLOATING PARTICLES ═══
     (function() {
         var c = document.getElementById('particles');
         if (!c) return;
@@ -57,7 +52,6 @@ document.addEventListener('DOMContentLoaded', function() {
         frame();
     })();
 
-    // ═══ CONFETTI ═══
     window.launchConfetti = function() {
         var cv = document.getElementById('confetti');
         if (!cv) return;
@@ -83,7 +77,6 @@ document.addEventListener('DOMContentLoaded', function() {
         animate();
     };
 
-    // ═══ TOAST ═══
     window.showToast = function(msg, type) {
         type = type || 'success';
         var box = document.getElementById('toasts');
@@ -97,7 +90,6 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(function(){ t.classList.add('out'); setTimeout(function(){ t.remove(); }, 400); }, 3500);
     };
 
-    // ═══ FLASH MESSAGES ═══
     (function() {
         var el = document.getElementById('flash-data');
         if (!el) return;
@@ -112,7 +104,6 @@ document.addEventListener('DOMContentLoaded', function() {
         el.remove();
     })();
 
-    // ═══ PASSWORD TOGGLE (global) ═══
     window.togglePassword = function(id, btn) {
         var input = document.getElementById(id);
         if (!input) return;
@@ -123,7 +114,6 @@ document.addEventListener('DOMContentLoaded', function() {
         input.focus();
     };
 
-    // ═══ TYPING INDICATOR ═══
     var typingTimers = {};
     document.querySelectorAll('.field input').forEach(function(input) {
         var field = input.closest('.field');
@@ -135,7 +125,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // ═══ REAL-TIME VALIDATION ═══
     document.querySelectorAll('.field input[required]').forEach(function(input) {
         var field = input.closest('.field');
         if (!field) return;
@@ -147,7 +136,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // ═══ CAPS LOCK ═══
     document.querySelectorAll('.caps-warning').forEach(function(warn) {
         var input = warn.closest('.input-box').querySelector('input');
         if (!input) return;
@@ -158,7 +146,6 @@ document.addEventListener('DOMContentLoaded', function() {
         input.addEventListener('blur', function() { warn.classList.remove('show'); });
     });
 
-    // ═══ PASSWORD STRENGTH ═══
     window.updatePasswordStrength = function(pw) {
         var container = document.getElementById('pwd-strength');
         if (!container) return;
@@ -181,7 +168,6 @@ document.addEventListener('DOMContentLoaded', function() {
         text.textContent=labels[activeCount]; text.className='text '+classes[activeCount];
     };
 
-    // ═══ RIPPLE ═══
     document.querySelectorAll('.btn-submit, .btn-guest').forEach(function(btn) {
         btn.addEventListener('mousedown', function(e) {
             var rect=this.getBoundingClientRect(), ripple=document.createElement('span');
@@ -193,7 +179,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // ═══ CARD 3D TILT ═══
     (function() {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var card = document.querySelector('.card');
@@ -209,7 +194,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     })();
 
-    // ═══ KEYBOARD HINT VISIBILITY ═══
     var kbHint = document.getElementById('keyboard-hint');
     if (kbHint) {
         document.querySelectorAll('form input[type="text"], form input[type="password"], form input[type="email"]').forEach(function(inp) {

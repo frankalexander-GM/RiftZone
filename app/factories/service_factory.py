@@ -2,11 +2,11 @@
 
 class ServiceFactory:
     """Fábrica centralizada para crear servicios de negocio"""
-    
+
     def __init__(self, session=None):
         self.session = session
         self._services = {}
-    
+
     def get_auth_service(self):
         if 'auth' not in self._services:
             from app.services.auth_service import AuthService
@@ -14,7 +14,7 @@ class ServiceFactory:
             user_repo = RepositoryFactory.create_user_repository(self.session)
             self._services['auth'] = AuthService(user_repo)
         return self._services['auth']
-    
+
     def get_usuario_service(self):
         if 'usuario' not in self._services:
             from app.services.usuario_service import UsuarioService
@@ -44,7 +44,7 @@ class ServiceFactory:
             from app.services.chat_service import ChatService
             self._services['chat'] = ChatService()
         return self._services['chat']
-        
+
     def get_notificacion_service(self):
         if 'notificacion' not in self._services:
             from app.services.notificacion_service import NotificacionService

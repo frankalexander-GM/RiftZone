@@ -6,7 +6,6 @@ from datetime import datetime, timedelta, timezone
 from app.factories.app_factory import bcrypt, db
 from app.utils.banner import DEFAULT_PROFILE_BANNER
 
-
 class AuthService:
     """Servicio de autenticación - RiftZone"""
 
@@ -26,7 +25,6 @@ class AuthService:
         identifier = identifier.strip()
         identifier_lower = identifier.lower()
 
-        # Intentar buscar por username primero, luego por email
         user = self.user_repo.get_by_username(identifier_lower)
         if not user:
             user = self.user_repo.get_by_email(identifier_lower)
@@ -90,8 +88,6 @@ class AuthService:
             banner=DEFAULT_PROFILE_BANNER,
         )
 
-    # ─── Recuperación de contraseña por código ───
-
     @staticmethod
     def _generar_codigo(longitud=6):
         """Genera un código numérico aleatorio."""
@@ -112,13 +108,11 @@ class AuthService:
         if user.is_invitado():
             return False, 'Las cuentas de invitado no pueden restablecer su contraseña.', None
 
-        # Invalidar códigos anteriores del usuario
         from app.models.usuario import PasswordResetCode
         PasswordResetCode.query.filter_by(
             usuario_id=user.id_usuario, usado=False
         ).update({'usado': True})
 
-        # Generar nuevo código
         codigo = self._generar_codigo(6)
         expira = datetime.now(timezone.utc) + timedelta(minutes=15)
 
@@ -130,13 +124,12 @@ class AuthService:
         db.session.add(reset_code)
         db.session.commit()
 
-        # Intentar enviar por email (si está configurado)
         email_enviado = self._enviar_codigo_email(user.email, user.nombre, codigo)
 
         if email_enviado:
             return True, f'Se envió un código de verificación a {user.email}. Revisa tu bandeja de entrada (y spam).', None
         else:
-            # Modo desarrollo: mostrar el código
+
             return True, f'Código de verificación (modo desarrollo): {codigo}', codigo
 
     @staticmethod
@@ -210,7 +203,6 @@ class AuthService:
         if not user:
             return False, 'No encontramos una cuenta con ese correo.'
 
-        # Validar nueva contraseña
         if not nueva_password:
             return False, 'La contraseña es obligatoria.'
         if len(nueva_password) < 6:
@@ -220,7 +212,6 @@ class AuthService:
         if not any(c.isdigit() for c in nueva_password):
             return False, 'La contraseña debe contener al menos un número.'
 
-        # Verificar código
         from app.models.usuario import PasswordResetCode
         ahora = datetime.now(timezone.utc)
         reset = PasswordResetCode.query.filter_by(
@@ -232,7 +223,6 @@ class AuthService:
         if not reset:
             return False, 'El código es inválido, ha expirado o ya fue usado. Solicita uno nuevo.'
 
-        # Cambiar contraseña
         hashed = bcrypt.generate_password_hash(nueva_password).decode('utf-8')
         user.password = hashed
         reset.usado = True

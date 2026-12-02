@@ -13,12 +13,12 @@ with app.app_context():
         from app.factories.service_factory import get_service_factory
         sf = get_service_factory()
         pub_service = sf.get_publicacion_service()
-        
+
         user = Usuario.query.filter_by(username='NexoBlade').first()
         if not user:
             print("Usuario NexoBlade no existe")
             sys.exit(1)
-            
+
         print("Intentando crear publicación...")
         pub = pub_service.crear_publicacion(
             id_usuario=user.id_usuario,
@@ -27,7 +27,7 @@ with app.app_context():
             imagen_url=""
         )
         print(f"Éxito: Publicación creada con ID {pub.id_publicacion}")
-        
+
     except Exception as e:
         import traceback
         traceback.print_exc()

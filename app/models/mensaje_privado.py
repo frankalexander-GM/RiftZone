@@ -2,7 +2,6 @@ from datetime import datetime
 from app.factories.app_factory import db
 from app.utils.avatar import avatar_url
 
-
 class MensajePrivado(db.Model):
     __tablename__ = 'mensajes_privados'
 
@@ -39,7 +38,6 @@ class MensajePrivado(db.Model):
             'es_premium': bool(u.es_premium),
             'reacciones': [r.to_dict() for r in self.reacciones.all()],
         }
-
 
 class ReaccionMensaje(db.Model):
     __tablename__ = 'reacciones_mensaje'

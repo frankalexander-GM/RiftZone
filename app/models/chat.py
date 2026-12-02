@@ -2,19 +2,17 @@ from datetime import datetime
 from app.factories.app_factory import db
 from app.utils.avatar import avatar_url
 
-
 class MensajeChat(db.Model):
     __tablename__ = 'mensajes_chat'
-    
+
     id = db.Column(db.Integer, primary_key=True)
     contenido = db.Column(db.String(500), nullable=False)
     fecha_envio = db.Column(db.DateTime, default=datetime.utcnow)
-    
+
     usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id_usuario', ondelete='CASCADE'), nullable=False)
-    
-    # Relación con el usuario para poder acceder a su foto y nombre
+
     usuario = db.relationship('Usuario', backref=db.backref('mensajes_chat', lazy=True))
-    
+
     def to_dict(self):
         u = self.usuario
         if not u:

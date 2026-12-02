@@ -255,7 +255,6 @@
             },
         ];
 
-        // Repostear
         items.push({
             icon: 'fas fa-retweet',
             label: 'Repostear',

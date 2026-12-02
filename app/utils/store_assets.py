@@ -16,7 +16,6 @@ COLORES_PRESET = {
     'naranja': '#FF6600',
 }
 
-
 def normalize_hex(color):
     if not color:
         return COLORES_PRESET['rosa']
@@ -28,7 +27,6 @@ def normalize_hex(color):
     if len(c) in (4, 7):
         return c
     return COLORES_PRESET['rosa']
-
 
 def build_css_class(category, color_hex, glow=10, border_width=3):
     """Genera estilos inline que se guardan en store_items.css_class."""
@@ -44,7 +42,6 @@ def build_css_class(category, color_hex, glow=10, border_width=3):
             f'text-shadow: 0 0 8px {color};'
         )
     return ''
-
 
 def save_store_image(file, upload_folder, prefix='item'):
     """Guarda imagen de marco/fondo. Retorna ruta /static/uploads/store/..."""

@@ -6,7 +6,6 @@ ROLES_PERFIL = frozenset({
     'Gamer', 'Streamer', 'Pro Player', 'Creador', 'Caster', 'Diseñador',
 })
 
-# Color del nombre = mismo tono que la etiqueta del perfil
 COLOR_NOMBRE_POR_ROL = {
     'Gamer': '#10B981',
     'Streamer': '#EF4444',
@@ -16,13 +15,11 @@ COLOR_NOMBRE_POR_ROL = {
     'Diseñador': '#EC4899',
 }
 
-
 def titulo_desde_item(nombre_item):
     """'Título: Dios del Aim' → 'Dios del Aim'."""
     if not nombre_item:
         return 'Gamer'
     return nombre_item.replace('Título: ', '').strip() or 'Gamer'
-
 
 def es_titulo_de_tienda(titulo):
     if not titulo:
@@ -31,7 +28,6 @@ def es_titulo_de_tienda(titulo):
     if t.upper().startswith('VIP'):
         return False
     return t not in ROLES_PERFIL
-
 
 def sync_inventory_equipped(user):
     """Alinea is_equipped con lo que el usuario tiene puesto en el perfil."""
@@ -55,7 +51,6 @@ def sync_inventory_equipped(user):
             inv.is_equipped = bool(css) and marco_actual == css
 
     db.session.commit()
-
 
 def get_equipped_title_cosmetic(user):
     """Devuelve dict con label y css_class del título de tienda equipado, si aplica."""
@@ -89,7 +84,6 @@ def get_equipped_title_cosmetic(user):
         'css_class': '',
     }
 
-
 def _buscar_item_titulo_tienda(titulo):
     from app.models.tienda import StoreItem
 
@@ -98,7 +92,6 @@ def _buscar_item_titulo_tienda(titulo):
     nombre_item = f'Título: {titulo}'
     return StoreItem.query.filter_by(category='title', name=nombre_item).first()
 
-
 def _color_desde_css(css):
     if not css:
         return None
@@ -106,7 +99,6 @@ def _color_desde_css(css):
     if not match:
         return None
     return match.group(1).strip()
-
 
 def _color_seguro(color):
     if not color:
@@ -118,7 +110,6 @@ def _color_seguro(color):
         'white', '#fff', '#ffffff',
         'red', 'blue', 'green', 'yellow', 'purple', 'orange', 'cyan', 'pink',
     }
-
 
 def color_nombre_etiqueta(user):
     """Color hex del nombre según título/etiqueta equipada (tienda o rol del perfil)."""
@@ -146,14 +137,12 @@ def color_nombre_etiqueta(user):
 
     return None
 
-
 def estilo_nombre_usuario(user):
     """Estilos inline seguros solo para el texto del nombre (no usar en chat)."""
     color = color_nombre_etiqueta(user)
     if not color:
         return ''
     return f'color: {color}; font-weight: 800; text-shadow: 0 0 8px {color};'
-
 
 def texto_nombre_usuario(user):
     if user is None:

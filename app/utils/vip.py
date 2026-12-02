@@ -23,10 +23,8 @@ PLANES_VIP = {
 
 ORDEN_PLANES = ('plata', 'oro', 'diamante')
 
-
 def descripcion_bono_plan(nombre_plan):
     return f'Bono por Suscripción: {nombre_plan}'
-
 
 def plan_ya_reclamado(user_id, plan_key):
     """True si el usuario ya activó este pase (una sola vez por plan)."""
@@ -38,7 +36,7 @@ def plan_ya_reclamado(user_id, plan_key):
     desc = descripcion_bono_plan(plan['nombre'])
     if Transaccion.query.filter_by(user_id=user_id, description=desc).first():
         return True
-    # Compatibilidad con registros antiguos del mismo pase
+
     return (
         Transaccion.query.filter(
             Transaccion.user_id == user_id,
@@ -48,11 +46,9 @@ def plan_ya_reclamado(user_id, plan_key):
         is not None
     )
 
-
 def planes_reclamados(user_id):
     """Lista de claves de planes ya activados: ['plata', 'oro', ...]."""
     return [p for p in ORDEN_PLANES if plan_ya_reclamado(user_id, p)]
-
 
 def aplicar_plan_vip(user, plan_key):
     """
@@ -84,7 +80,6 @@ def aplicar_plan_vip(user, plan_key):
     db.session.add(tx)
     db.session.commit()
     return plan, plan['monedas']
-
 
 def strip_vip(user):
     """Quita estatus VIP, marco y título de membresía del usuario."""

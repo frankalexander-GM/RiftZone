@@ -1,6 +1,6 @@
 import re
 content = open('app/templates/jugador/clanes.html', 'r', encoding='utf-8').read()
-# Count divs
+
 opens = content.count('<div')
 closes = content.count('</div>')
 print(f'clanes.html: <div>={opens}, </div>={closes}, diff={opens-closes}')

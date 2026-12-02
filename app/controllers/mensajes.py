@@ -14,12 +14,10 @@ mensajes_bp = Blueprint('mensajes', __name__, template_folder='../templates/juga
 _typing_tracker = {}
 _typing_lock = Lock()
 
-
 def _set_typing(usuario_id, otro_id):
     with _typing_lock:
         key = (otro_id, usuario_id)
         _typing_tracker[key] = time.time()
-
 
 def _is_typing(usuario_id, otro_id):
     with _typing_lock:
@@ -31,12 +29,10 @@ def _is_typing(usuario_id, otro_id):
             del _typing_tracker[key]
         return False
 
-
 @mensajes_bp.route('/mensajes')
 @login_required
 def index():
     return render_template('mensajes.html')
-
 
 @mensajes_bp.route('/mensajes/api/conversaciones')
 @login_required
@@ -88,7 +84,6 @@ def conversaciones():
     resultado.sort(key=lambda x: x['ultimo_time_iso'], reverse=True)
     return jsonify(resultado)
 
-
 @mensajes_bp.route('/mensajes/api/bloquear/<int:otro_id>', methods=['POST'])
 @login_required
 def bloquear(otro_id):
@@ -105,7 +100,6 @@ def bloquear(otro_id):
     db.session.commit()
     return jsonify({'success': True, 'accion': 'bloqueado'})
 
-
 @mensajes_bp.route('/mensajes/api/bloquear/check/<int:otro_id>')
 @login_required
 def check_bloqueo(otro_id):
@@ -114,7 +108,6 @@ def check_bloqueo(otro_id):
     te_bloqueo = bool(BloqueoUsuario.query.filter_by(usuario_id=otro_id, bloqueado_id=current_user.id_usuario).first())
     return jsonify({'bloqueado': bloqueaste or te_bloqueo, 'bloqueaste': bloqueaste, 'te_bloqueo': te_bloqueo})
 
-
 @mensajes_bp.route('/mensajes/api/desbloquear/<int:otro_id>', methods=['POST'])
 @login_required
 def desbloquear(otro_id):
@@ -122,7 +115,6 @@ def desbloquear(otro_id):
     BloqueoUsuario.query.filter_by(usuario_id=current_user.id_usuario, bloqueado_id=otro_id).delete()
     db.session.commit()
     return jsonify({'success': True})
-
 
 @mensajes_bp.route('/mensajes/api/bloqueados')
 @login_required
@@ -145,7 +137,6 @@ def lista_bloqueados():
         })
     return jsonify(resultado)
 
-
 @mensajes_bp.route('/mensajes/api/leer/<int:otro_id>', methods=['POST'])
 @login_required
 def marcar_leido(otro_id):
@@ -155,7 +146,6 @@ def marcar_leido(otro_id):
     )
     db.session.commit()
     return jsonify({'success': True})
-
 
 @mensajes_bp.route('/mensajes/api/eliminar/<int:otro_id>', methods=['DELETE'])
 @login_required
@@ -169,7 +159,6 @@ def eliminar_conversacion(otro_id):
     ).delete(synchronize_session=False)
     db.session.commit()
     return jsonify({'success': True})
-
 
 @mensajes_bp.route('/mensajes/api/mensajes/<int:otro_id>')
 @login_required
@@ -189,7 +178,6 @@ def obtener_mensajes(otro_id):
     db.session.commit()
 
     return jsonify([m.to_dict() for m in mensajes])
-
 
 @mensajes_bp.route('/mensajes/api/enviar', methods=['POST'])
 @login_required
@@ -249,7 +237,6 @@ def enviar():
 
     return jsonify(msg_dict)
 
-
 @mensajes_bp.route('/mensajes/api/buscar')
 @login_required
 def buscar_usuarios():
@@ -274,7 +261,6 @@ def buscar_usuarios():
         })
     return jsonify(resultado)
 
-
 @mensajes_bp.route('/mensajes/api/mensajes/<int:otro_id>/buscar')
 @login_required
 def buscar_en_mensajes(otro_id):
@@ -288,7 +274,6 @@ def buscar_en_mensajes(otro_id):
     ).filter(MensajePrivado.contenido.ilike(f'%{q}%')
     ).order_by(MensajePrivado.creado_en.desc()).limit(30).all()
     return jsonify([m.to_dict() for m in mensajes])
-
 
 @mensajes_bp.route('/mensajes/api/subir-imagen', methods=['POST'])
 @login_required
@@ -310,7 +295,6 @@ def subir_imagen_mensaje():
     file.save(os.path.join(upload_dir, filename))
     url = url_for('static', filename=f'uploads/mensajes/{filename}', _external=True)
     return jsonify({'url': url})
-
 
 @mensajes_bp.route('/mensajes/api/reaccionar/<int:mensaje_id>', methods=['POST'])
 @login_required
@@ -348,7 +332,6 @@ def reaccionar(mensaje_id):
         'reacciones': [r.to_dict() for r in msg.reacciones.all()]
     })
 
-
 @mensajes_bp.route('/mensajes/api/mensaje/<int:mensaje_id>', methods=['DELETE'])
 @login_required
 def eliminar_mensaje(mensaje_id):
@@ -361,7 +344,6 @@ def eliminar_mensaje(mensaje_id):
     db.session.commit()
     return jsonify({'success': True})
 
-
 @mensajes_bp.route('/mensajes/api/no-leidas')
 @login_required
 def total_no_leidas():
@@ -369,7 +351,6 @@ def total_no_leidas():
         receptor_id=current_user.id_usuario, leido=False
     ).count()
     return jsonify({'no_leidas': count})
-
 
 @mensajes_bp.route('/mensajes/api/escribiendo', methods=['GET', 'POST'])
 @login_required

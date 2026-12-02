@@ -12,7 +12,6 @@ tienda_bp = Blueprint('tienda', __name__)
 from app.utils.banner import DEFAULT_PROFILE_BANNER
 from app.utils.cosmetics import sync_inventory_equipped, titulo_desde_item
 
-
 def _vip_marco_for_user(user):
     """Restaura el marco VIP de membresía, si aplica."""
     membresia = getattr(user, 'membresia_tipo', None) or 'ninguna'
@@ -24,7 +23,6 @@ def _vip_marco_for_user(user):
         return 'border: 3px solid #00E5FF; box-shadow: 0 0 15px #00E5FF;'
     return None
 
-
 def _clear_cosmetic(user, category, restore_vip_frame=False):
     if category == 'background':
         user.banner = DEFAULT_PROFILE_BANNER
@@ -32,7 +30,6 @@ def _clear_cosmetic(user, category, restore_vip_frame=False):
         user.titulo_perfil = 'Gamer'
     elif category == 'frame':
         user.marco_perfil = _vip_marco_for_user(user) if restore_vip_frame else None
-
 
 def _apply_cosmetic(user, inv_item):
     category = inv_item.item.category
@@ -43,18 +40,15 @@ def _apply_cosmetic(user, inv_item):
     elif category == 'frame':
         user.marco_perfil = inv_item.item.css_class
 
-
 def _refresh_session_user(user):
     db.session.refresh(user)
     login_user(user, remember=True)
-
 
 def _puede_gestionar_tienda():
     """Solo administradores pueden subir diseños a la tienda."""
     if not current_user.is_authenticated:
         return False
     return current_user.is_admin()
-
 
 def gestor_tienda_required(f):
     @wraps(f)
@@ -67,30 +61,26 @@ def gestor_tienda_required(f):
         return f(*args, **kwargs)
     return wrapped
 
-
 @tienda_bp.route('/')
 @login_required
 def index():
-    # Obtener filtros y ordenamiento de la query
+
     cat_filter = request.args.get('cat', 'all')
     order = request.args.get('order', 'price-asc')
 
-    # Base query de items
     query = StoreItem.query
     if cat_filter != 'all':
         query = query.filter_by(category=cat_filter)
-    # Ordenar
+
     if order == 'price-asc':
         query = query.order_by(StoreItem.price.asc())
     elif order == 'price-desc':
         query = query.order_by(StoreItem.price.desc())
     items = query.all()
 
-    # Obtener inventario del usuario
     inventario = UserInventory.query.filter_by(user_id=current_user.id_usuario).all()
     comprados_ids = [inv.item_id for inv in inventario]
 
-    # Calcular descuento por membresía
     descuento = 0
     membresia = current_user.membresia_tipo
     if membresia == 'plata':
@@ -113,17 +103,15 @@ def index():
 def comprar(item_id):
     if current_user.rol == 'invitado':
         return jsonify({'success': False, 'message': 'Los invitados no pueden comprar artículos.'}), 403
-        
+
     item = StoreItem.query.get_or_404(item_id)
-    
-    # Verificar si ya lo tiene
+
     if UserInventory.query.filter_by(user_id=current_user.id_usuario, item_id=item_id).first():
         return jsonify({'success': False, 'message': 'Ya posees este artículo.'}), 400
-        
-    # Verificar stock disponible
+
     if item.stock is not None and item.stock <= 0:
         return jsonify({'success': False, 'message': 'Este artículo está agotado.'}), 400
-    # Calcular precio final
+
     descuento = 0
     membresia = current_user.membresia_tipo
     if membresia == 'plata':
@@ -134,12 +122,12 @@ def comprar(item_id):
     if current_user.tokens < precio_final:
         return jsonify({'success': False, 'message': 'No tienes suficientes RiftCoins.'}), 400
     try:
-        # Restar tokens
+
         current_user.tokens -= precio_final
-        # Decrementar stock
+
         if item.stock is not None:
             item.stock -= 1
-        # Registrar compra
+
         tx = Transaccion(
             user_id=current_user.id_usuario,
             amount=-precio_final,
@@ -147,7 +135,7 @@ def comprar(item_id):
             description=f'Compra en tienda: {item.name}'
         )
         db.session.add(tx)
-        # Añadir al inventario
+
         nuevo_item = UserInventory(
             user_id=current_user.id_usuario,
             item_id=item_id
@@ -195,7 +183,6 @@ def equipar(inventory_id):
         db.session.rollback()
         return jsonify({'success': False, 'message': 'Error al equipar el artículo.'}), 500
 
-
 @tienda_bp.route('/desequipar/<int:inventory_id>', methods=['POST'])
 @login_required
 def desequipar(inventory_id):
@@ -224,7 +211,6 @@ def desequipar(inventory_id):
         db.session.rollback()
         return jsonify({'success': False, 'message': 'Error al desequipar el artículo.'}), 500
 
-
 @tienda_bp.route('/admin')
 @login_required
 @gestor_tienda_required
@@ -236,7 +222,6 @@ def admin_tienda():
         items=items,
         colores=COLORES_PRESET,
     )
-
 
 @tienda_bp.route('/admin/crear', methods=['POST'])
 @login_required
@@ -296,7 +281,6 @@ def admin_crear_item():
         flash('Error al guardar el diseño.', 'error')
 
     return redirect(url_for('tienda.admin_tienda'))
-
 
 @tienda_bp.route('/admin/eliminar/<int:item_id>', methods=['POST'])
 @login_required

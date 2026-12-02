@@ -2,7 +2,7 @@ import sqlite3
 import os
 
 try:
-    # Ruta correcta a la base de datos de desarrollo
+
     db_path = os.path.join('app', 'games_sphere_dev.db')
     c = sqlite3.connect(db_path)
     cur = c.cursor()

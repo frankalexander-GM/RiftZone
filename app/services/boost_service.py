@@ -38,7 +38,6 @@ BOOST_PLANS = {
     },
 }
 
-
 def limpiar_boosts_expirados():
     """Desactiva publicaciones cuyo boost ya venció."""
     now = datetime.utcnow()
@@ -52,7 +51,6 @@ def limpiar_boosts_expirados():
         post.boost_hasta = None
     if expiradas:
         db.session.commit()
-
 
 def aplicar_boost(usuario, post_id, plan_key):
     plan = BOOST_PLANS.get(plan_key)
@@ -98,7 +96,6 @@ def aplicar_boost(usuario, post_id, plan_key):
 
     db.session.commit()
     return post, plan
-
 
 def url_for_dashboard_post(post_id):
     from flask import url_for

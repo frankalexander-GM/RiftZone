@@ -3,10 +3,7 @@ import datetime
 
 db_path = "app/games_sphere_dev.db"
 
-# Usaremos un hash de contraseña ficticio ya que no necesitamos iniciar sesión con él para probar la búsqueda
-# Si quieres loguearte, tendría que coincidir con el bcrypt de '123456'. 
-# Vamos a copiar un hash válido (o usar uno ficticio, la búsqueda igual lo encontrará).
-fake_hash = "$2b$12$eImiTXuWVxfM37uY4JANjQ==fakehash" 
+fake_hash = "$2b$12$eImiTXuWVxfM37uY4JANjQ==fakehash"
 
 conn = sqlite3.connect(db_path)
 cursor = conn.cursor()

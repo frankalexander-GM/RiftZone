@@ -12,7 +12,7 @@ from app.models.mensaje_privado import MensajePrivado
 app = create_app('development')
 
 with app.app_context():
-    # Eliminar DB corrupta o antigua primero
+
     db_path = os.path.join(app.root_path, 'games_sphere_dev.db')
     if os.path.exists(db_path):
         try:
@@ -20,12 +20,11 @@ with app.app_context():
             print(f"Base de datos antigua eliminada: {db_path}")
         except Exception as e:
             print(f"No se pudo eliminar la base de datos antigua: {e}")
-            
+
     db.create_all()
-    
-    # Crear usuarios de prueba
+
     from app.factories.app_factory import bcrypt
-    
+
     if not Usuario.query.filter_by(username='NexoBlade').first():
         u1 = Usuario(
             nombre='NexoBlade',
@@ -37,7 +36,7 @@ with app.app_context():
             es_premium=True
         )
         db.session.add(u1)
-    
+
     if not Usuario.query.filter_by(username='PixelCraft').first():
         u2 = Usuario(
             nombre='PixelCraft',
@@ -49,8 +48,7 @@ with app.app_context():
             juegos_favoritos='Minecraft,Fortnite'
         )
         db.session.add(u2)
-    
-    # Crear ítems de la tienda si no existen
+
     from app.models.tienda import StoreItem
     if StoreItem.query.count() == 0:
         items = [
@@ -62,15 +60,14 @@ with app.app_context():
             StoreItem(name="Título: Tryhard", category="title", price=200, stock=15, css_class="color: #ffff00; font-weight: bold;"),
         ]
         db.session.add_all(items)
-        
-    # Añadir columna 'stock' si no existe (para casos donde la DB ya estaba creada sin ella)
+
     from sqlalchemy import text
     try:
         db.session.execute(text('ALTER TABLE store_items ADD COLUMN stock INTEGER DEFAULT 0'))
         db.session.commit()
         print('Columna stock añadida a store_items (si no existía).')
     except Exception as e:
-        # Probablemente la columna ya existe
+
         db.session.rollback()
         print('La columna stock ya existía o hubo un error al añadirla:', e)
 

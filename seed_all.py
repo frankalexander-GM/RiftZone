@@ -29,7 +29,7 @@ USERS_DATA = [
 ]
 
 POSTS_DATA = [
-    # (username, content, juego, promocionada, boost_tipo, boost_hasta_hours, imagen_url, video_archivo)
+
     ('alicegamer', 'Acabo de ganar mi primera partida competitiva en Valorant! Alguien para jugar ranked?', 'Valorant', True, 'rapido', 12, None, None),
     ('alicegamer', 'Nuevo récord personal en aim training: 98% precisión!', 'Valorant', False, None, 0, None, None),
     ('alicegamer', 'Alguien más jugó el nuevo evento de Fortnite? Está increíble!', 'Fortnite', True, 'mega', 48, None, None),

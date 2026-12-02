@@ -28,7 +28,6 @@ with app.app_context():
             db.session.add(riftbot)
             db.session.flush()
 
-    # 1. Make frank follow fryuk
     existing = db.session.execute(
         seguidores.select().where(
             (seguidores.c.seguidor_id == frank.id_usuario) &
@@ -41,11 +40,9 @@ with app.app_context():
         )
         print("Frank now follows fryuk")
 
-    # 2. Delete old sample posts
     Publicacion.query.filter(Publicacion.contenido.like('[Sample]%')).delete(synchronize_session=False)
     db.session.flush()
 
-    # 3. Create Para ti / regular post - by frank
     p1 = Publicacion(
         id_usuario=frank.id_usuario, contenido='[Sample] Acabo de ganar mi primera partida competitiva en Valorant! Alguien para jugar ranked?',
         juego='Valorant', fecha_creacion=datetime.utcnow()
@@ -53,7 +50,6 @@ with app.app_context():
     db.session.add(p1)
     db.session.flush()
 
-    # 4. Create post by fryuk (appears in Siguiendo for frank)
     p2 = Publicacion(
         id_usuario=fryuk.id_usuario, contenido='[Sample] Nueva build de Minecraft 1.21 lista! Alguien quiere explorar el nuevo bioma?',
         juego='Minecraft', fecha_creacion=datetime.utcnow()
@@ -61,7 +57,6 @@ with app.app_context():
     db.session.add(p2)
     db.session.flush()
 
-    # 5. Create popular post - by nexo + many likes
     p3 = Publicacion(
         id_usuario=nexo.id_usuario, contenido='[Sample] Hice un clutch 1v5 en League of Legends. Mejor partida de mi vida!',
         juego='League of Legends', fecha_creacion=datetime.utcnow()
@@ -69,7 +64,6 @@ with app.app_context():
     db.session.add(p3)
     db.session.flush()
 
-    # Add likes from all users
     for uid in [frank.id_usuario, fryuk.id_usuario, testuser.id_usuario, riftbot.id_usuario]:
         existing_like = db.session.execute(
             publicacion_likes.select().where(
@@ -83,7 +77,6 @@ with app.app_context():
             )
     print("Popular post created with 4 likes")
 
-    # 6. Create poll post
     p5 = Publicacion(
         id_usuario=testuser.id_usuario, contenido='[Sample] Cual es el mejor battle royale del momento?',
         juego='Fortnite', fecha_creacion=datetime.utcnow()
@@ -99,7 +92,6 @@ with app.app_context():
         db.session.add(PollOption(id_poll=poll.id_poll, texto=texto, votos=0))
     print("Poll post created with 4 options")
 
-    # 8. Create video post (uses imagen_url as video fallback)
     p6 = Publicacion(
         id_usuario=nexo.id_usuario, contenido='[Sample] Mi mejor jugada en Rocket League!',
         juego='Rocket League', imagen_url='https://www.w3schools.com/html/mov_bbb.mp4',

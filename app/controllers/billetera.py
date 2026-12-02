@@ -13,7 +13,7 @@ def index():
     if current_user.rol == 'invitado':
         flash('Inicia sesión para usar RiftCoins.', 'error')
         return redirect(url_for('jugador.dashboard'))
-    
+
     transacciones = current_user.transacciones.all()
     hoy = date.today()
     from datetime import datetime as dt
@@ -38,21 +38,20 @@ def index():
 def gastar():
     if current_user.rol == 'invitado':
         return jsonify({'success': False, 'message': 'Inicia sesión para usar RiftCoins.'}), 403
-        
+
     amount = request.form.get('amount', type=int)
     description = request.form.get('description', 'Compra en tienda')
-    
+
     if not amount or amount <= 0:
         return jsonify({'success': False, 'message': 'Cantidad inválida.'}), 400
-        
+
     if current_user.tokens < amount:
         return jsonify({'success': False, 'message': 'Saldo insuficiente.'}), 400
-        
+
     try:
-        # Descontar saldo
+
         current_user.tokens -= amount
-        
-        # Registrar transacción
+
         tx = Transaccion(
             user_id=current_user.id_usuario,
             amount=-amount,
@@ -61,7 +60,7 @@ def gastar():
         )
         db.session.add(tx)
         db.session.commit()
-        
+
         return jsonify({'success': True, 'new_balance': current_user.tokens, 'message': 'Transacción exitosa.'})
     except Exception as e:
         db.session.rollback()

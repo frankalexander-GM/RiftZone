@@ -7,7 +7,6 @@ from flask_wtf.csrf import CSRFProtect, CSRFError
 from flask_socketio import SocketIO
 from flask_mail import Mail
 
-# Inicializar extensiones
 db = SQLAlchemy()
 bcrypt = Bcrypt()
 login_manager = LoginManager()
@@ -20,11 +19,11 @@ def create_app(config_name='default'):
     import os
     basedir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
     flask_app = Flask(__name__, template_folder=os.path.join(basedir, 'templates'), static_folder=os.path.join(basedir, 'static'))
-    
+
     from app.config.config import config
     flask_app.config.from_object(config[config_name])
     config[config_name].init_app(flask_app)
-    
+
     db.init_app(flask_app)
     bcrypt.init_app(flask_app)
     login_manager.init_app(flask_app)
@@ -32,28 +31,27 @@ def create_app(config_name='default'):
     csrf.init_app(flask_app)
     socketio.init_app(flask_app, cors_allowed_origins="*")
     mail.init_app(flask_app)
-    
+
     login_manager.login_view = 'auth.login'
     login_manager.login_message = 'Inicia sesión para acceder a GamesSphere.'
     login_manager.login_message_category = 'info'
-    
+
     flask_app.config['UPLOAD_FOLDER'] = os.path.join(basedir, 'static', 'uploads')
     upload_folder = flask_app.config['UPLOAD_FOLDER']
     if not os.path.exists(upload_folder):
         os.makedirs(upload_folder)
-    
+
     register_blueprints(flask_app)
     register_error_handlers(flask_app)
     register_template_filters(flask_app)
 
-    # Inicializar manejadores de SocketIO
     import app.services.socketio_events
-    
+
     @login_manager.user_loader
     def load_user(user_id):
         from app.models.usuario import Usuario
         return Usuario.query.get(int(user_id))
-    
+
     @flask_app.after_request
     def add_security_headers(response):
         response.headers['X-Content-Type-Options'] = 'nosniff'
@@ -61,8 +59,7 @@ def create_app(config_name='default'):
         response.headers['X-XSS-Protection'] = '1; mode=block'
         response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         return response
-        
-    # Crear tablas faltantes automáticamente al arrancar
+
     with flask_app.app_context():
         try:
             from app.models.usuario import Usuario, Notificacion, PasswordResetCode
@@ -74,8 +71,7 @@ def create_app(config_name='default'):
             from app.models.tienda import StoreItem, UserInventory
             from app.models.mensaje_privado import MensajePrivado
             from sqlalchemy import text
-            
-            # Actualizar tabla de usuarios con nuevos campos
+
             with db.engine.connect() as conn:
                 columnas = [
                     "ALTER TABLE usuarios ADD COLUMN pais VARCHAR(50)",
@@ -102,22 +98,20 @@ def create_app(config_name='default'):
                         conn.execute(text(col_sql))
                         conn.commit()
                     except Exception:
-                        pass # La columna ya existe
-                
-                # Migrar tabla store_items: agregar columna stock si no existe
+                        pass
+
                 try:
                     conn.execute(text("ALTER TABLE store_items ADD COLUMN stock INTEGER DEFAULT 0"))
                     conn.commit()
                     print("Columna 'stock' añadida a store_items.")
                 except Exception:
-                    pass  # Ya existe
+                    pass
                 try:
                     conn.execute(text("ALTER TABLE store_items ADD COLUMN color_hex VARCHAR(20)"))
                     conn.commit()
                 except Exception:
                     pass
 
-                # Migrar tabla polls: agregar multiple_choice y allow_change si no existen
                 try:
                     conn.execute(text("ALTER TABLE polls ADD COLUMN multiple_choice BOOLEAN DEFAULT 0"))
                     conn.commit()
@@ -129,7 +123,6 @@ def create_app(config_name='default'):
                 except Exception:
                     pass
 
-                # Migrar tabla polls: agregar hide_results y duracion
                 try:
                     conn.execute(text("ALTER TABLE polls ADD COLUMN hide_results BOOLEAN DEFAULT 0"))
                     conn.commit()
@@ -141,7 +134,6 @@ def create_app(config_name='default'):
                 except Exception:
                     pass
 
-                # Migrar transacciones: type → tipo
                 try:
                     conn.execute(text("ALTER TABLE transacciones ADD COLUMN tipo VARCHAR(50)"))
                     conn.commit()
@@ -149,9 +141,8 @@ def create_app(config_name='default'):
                     conn.commit()
                     print("Columna 'tipo' añadida a transacciones y datos migrados desde 'type'.")
                 except Exception:
-                    pass  # Ya existe
+                    pass
 
-            # Migrar publicaciones: agregar repost_id
             try:
                 with db.engine.connect() as conn:
                     from sqlalchemy import text
@@ -160,7 +151,6 @@ def create_app(config_name='default'):
             except Exception:
                 pass
 
-            # Migrar mensajes_privados: agregar leido_en y editado
             try:
                 with db.engine.connect() as conn:
                     from sqlalchemy import text
@@ -183,7 +173,6 @@ def create_app(config_name='default'):
             except Exception:
                 pass
 
-            # Migrar bloqueos_usuarios: agregar creado_en si no existe
             try:
                 with db.engine.connect() as conn:
                     from sqlalchemy import text
@@ -206,34 +195,33 @@ def create_app(config_name='default'):
                 for u in sin_banner:
                     u.banner = DEFAULT_PROFILE_BANNER
                 db.session.commit()
-                
+
             print("Tablas verificadas/creadas con éxito.")
         except Exception as e:
             print(f"\n====== ERROR GRAVE AL CREAR TABLAS ======\n{e}\n========================================\n")
-    
-    # Iniciar bot del chat global
+
     try:
         from app.services.chat_bot import chat_bot
         chat_bot.start(flask_app)
     except Exception as e:
         print(f"ChatBot no inició: {e}")
-    
+
     return flask_app
 
 def register_blueprints(app):
     """Registrar todos los blueprints de la aplicación"""
     from app.controllers.auth import auth_bp
     app.register_blueprint(auth_bp, url_prefix='/auth')
-    
+
     from app.controllers.jugador import jugador_bp
     app.register_blueprint(jugador_bp, url_prefix='/jugador')
-    
+
     from app.controllers.public import public_bp
     app.register_blueprint(public_bp)
 
     from app.controllers.chat import chat_bp
     app.register_blueprint(chat_bp, url_prefix='/chat')
-    
+
     from app.controllers.billetera import billetera_bp
     app.register_blueprint(billetera_bp, url_prefix='/billetera')
 
@@ -241,7 +229,7 @@ def register_blueprints(app):
     app.register_blueprint(tienda_bp, url_prefix='/tienda')
 
     from app.controllers.mensajes import mensajes_bp
-    app.register_blueprint(mensajes_bp, url_prefix='')  # /mensajes
+    app.register_blueprint(mensajes_bp, url_prefix='')
 
     from app.controllers.api import api_bp
     app.register_blueprint(api_bp)
@@ -259,7 +247,7 @@ def register_error_handlers(app):
     def not_found_error(error):
         from flask import render_template
         return render_template('errors/404.html'), 404
-    
+
     @app.errorhandler(500)
     def internal_error(error):
         from flask import render_template

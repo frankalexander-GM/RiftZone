@@ -109,7 +109,6 @@ def get_game_categories():
         },
     ]
 
-
 def get_categories_with_images(url_for_func):
     """Returns categories with resolved image URLs using Flask's url_for.
 
@@ -121,7 +120,6 @@ def get_categories_with_images(url_for_func):
         for juego in cat['juegos']:
             juego['imagen'] = url_for_func('static', filename=juego['imagen'])
     return cats
-
 
 def get_comunidades_categories(url_for_func):
     """Same categories but with distinct titles for the comunidades page."""

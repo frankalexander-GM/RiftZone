@@ -4,8 +4,6 @@ from app.factories.service_factory import get_service_factory
 
 auth_bp = Blueprint('auth', __name__, template_folder='../templates/auth')
 
-# ─── LOGIN ───
-
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
     if current_user.is_authenticated:
@@ -38,9 +36,6 @@ def login():
         return render_template('auth/login.html')
 
     return render_template('auth/login.html')
-
-
-# ─── LOGIN COMO INVITADO ───
 
 import random
 import uuid
@@ -76,9 +71,6 @@ def login_guest():
     flash('Error al acceder como invitado. Intenta de nuevo.', 'error')
     return redirect(url_for('auth.login'))
 
-
-# ─── REGISTRO ───
-
 @auth_bp.route('/register', methods=['GET', 'POST'])
 def register():
     if current_user.is_authenticated:
@@ -102,17 +94,11 @@ def register():
 
     return render_template('auth/register.html')
 
-
-# ─── CERRAR SESIÓN ───
-
 @auth_bp.route('/logout')
 @login_required
 def logout():
     logout_user()
     return redirect(url_for('public.home'))
-
-
-# ─── RECUPERAR CONTRASEÑA ───
 
 @auth_bp.route('/forgot-password', methods=['GET', 'POST'])
 def forgot_password():
@@ -130,7 +116,7 @@ def forgot_password():
         exito, mensaje, codigo_debug = auth_service.solicitar_reset(email)
 
         if exito:
-            # Guardar email en sesión para el siguiente paso
+
             session['reset_email'] = email
             flash(mensaje, 'success')
             return redirect(url_for('auth.verify_code'))
@@ -138,7 +124,6 @@ def forgot_password():
             flash(mensaje, 'error')
 
     return render_template('auth/forgot_password.html')
-
 
 @auth_bp.route('/verify-code', methods=['GET', 'POST'])
 def verify_code():
@@ -169,7 +154,6 @@ def verify_code():
 
     return render_template('auth/verify_code.html', email=email)
 
-
 @auth_bp.route('/reset-password', methods=['GET', 'POST'])
 def reset_password():
     if current_user.is_authenticated:
@@ -197,8 +181,6 @@ def reset_password():
         sf = get_service_factory()
         auth_service = sf.get_auth_service()
 
-        # Necesitamos el código original para el servicio
-        # Lo buscamos directamente
         from app.models.usuario import PasswordResetCode, Usuario
         from app.factories.app_factory import db
         from datetime import datetime, timezone
@@ -222,7 +204,6 @@ def reset_password():
 
         exito, mensaje = auth_service.restablecer_password(email, reset.codigo, password)
 
-        # Limpiar sesión
         session.pop('reset_email', None)
         session.pop('reset_verified', None)
 
